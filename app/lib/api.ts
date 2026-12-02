@@ -1,3 +1,4 @@
+import { getPlayerIdentity } from "./playerIdentity";
 import { capitalizePropertyName } from "./propertyName";
 import type {
   ApiResponse,
@@ -208,7 +209,10 @@ export async function getPlayerByGamerNumber(
 }
 
 export async function createPlayerApi(data: CreatePlayer): Promise<ApiPlayer> {
-  const res = await post<ApiPlayer>("/players/create", data);
+  const res = await post<ApiPlayer>("/players/create", {
+    ...data,
+    ...getPlayerIdentity(data),
+  });
   if (res.status !== "200" || !res.data)
     throw new Error(res.message || "Failed to create player");
   return res.data;

@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: dark;
   --font-size: 15px;
   --background: #080c14;
   --foreground: #dde2ec;
@@ -43,6 +44,38 @@
   --sidebar-border: rgba(255, 255, 255, 0.06);
   --sidebar-ring: rgba(79, 110, 247, 0.45);
 }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f3f5fa;
+  --foreground: #202d43;
+  --card: #ffffff;
+  --card-foreground: #202d43;
+  --popover: #ffffff;
+  --popover-foreground: #202d43;
+  --primary: #263751;
+  --primary-foreground: #ffffff;
+  --secondary: #e8edf6;
+  --secondary-foreground: #42536d;
+  --muted: #eef1f7;
+  --muted-foreground: #5a6880;
+  --accent: #3f58d0;
+  --destructive: #c92439;
+  --border: rgba(28, 45, 73, 0.14);
+  --input-background: #e8edf6;
+  --switch-background: #c8d2e4;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #202d43;
+  --sidebar-primary: #3f58d0;
+  --sidebar-accent: #e8edf6;
+  --sidebar-accent-foreground: #202d43;
+  --sidebar-border: rgba(28, 45, 73, 0.12);
+}
+
+/* Keep status labels legible on the lighter surfaces. */
+:root[data-theme="light"] :is(.text-emerald-400, .text-emerald-300) { color: #047857; }
+:root[data-theme="light"] :is(.text-amber-400, .text-amber-300) { color: #92400e; }
+:root[data-theme="light"] :is(.text-rose-400, .text-red-400) { color: #be123c; }
 
 @theme inline {
   --color-background: var(--background);
@@ -148,4 +181,28 @@
   25% { transform: translateX(-6px); }
   50% { transform: translateX(6px); }
   75% { transform: translateX(-4px); }
+}
+
+/* Animate only palette changes, and only while switching appearance. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme-transition="true"] :is(body, body *, body *::before, body *::after) {
+    transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
+    transition-duration: 320ms !important;
+    transition-timing-function: ease-in-out !important;
+  }
+}
+
+:root {
+  --brand-gold: #d5ae58;
+  --brand-gold-text: #d5ae58;
+}
+
+:root[data-theme="light"] {
+  --brand-gold-text: #80601f;
+}
+
+.casino-login-wordmark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
 }

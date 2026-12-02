@@ -1,4 +1,7 @@
 "use client";
+import { MobilePageHeader } from "../components/MobilePageHeader";
+import { SidebarBrand } from "../components/SidebarBrand";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { ConfirmLogout } from "../components/ConfirmLogout";
 import { SwitchProperty } from "../components/SwitchProperty";
 import { canAccessView } from "../lib/permissions";
@@ -8,10 +11,8 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart2,
   LayoutDashboard,
-  Menu,
   Plus,
   Settings,
-  Shield,
   UsersRound,
   Building2,
   X,
@@ -324,35 +325,25 @@ export default function RegisteredPlayersPage() {
       {/* Sidebar */}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-52 shrink-0 flex-col border-r border-border bg-[#0a0e18] transition-transform duration-200 lg:sticky lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed left-0 top-0 z-50 flex h-screen w-52 shrink-0 flex-col border-r border-border bg-sidebar transition-transform duration-200 lg:sticky lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
       >
         {/* Branding */}
 
-        <div className="flex items-start justify-between border-b border-border px-4 py-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Shield size={14} className="shrink-0 text-accent" />
-
-              <span className="text-sm font-semibold tracking-tight text-foreground">
-                Casino del Mar
-              </span>
-            </div>
-
-            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-              Satellite: {getSelectedProperty()?.name || "Not selected"}
-            </p>
-          </div>
+        <div className="relative border-b border-border px-4 py-4">
+          <SidebarBrand propertyName={getSelectedProperty()?.name || "Not selected"} />
 
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="text-muted-foreground hover:text-foreground lg:hidden"
+            className="absolute right-2 top-2 rounded p-1.5 text-muted-foreground hover:text-foreground lg:hidden"
             aria-label="Close sidebar"
           >
             <X size={16} />
           </button>
         </div>
+
+        <div className="px-2.5 pt-3"><ThemeToggle /></div>
 
         {/* Navigation */}
 
@@ -369,8 +360,8 @@ export default function RegisteredPlayersPage() {
                 type="button"
                 onClick={() => navigateTo(item.href)}
                 className={`flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm transition-colors ${active
-                    ? "bg-accent/15 font-medium text-accent"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  ? "bg-accent/15 font-medium text-accent"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                   }`}
               >
                 <item.icon size={14} />
@@ -402,24 +393,11 @@ export default function RegisteredPlayersPage() {
       <main className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         {/* Mobile Header */}
 
-        <header className="flex h-14 shrink-0 items-center border-b border-border bg-card px-4 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-border bg-secondary text-foreground"
-            aria-label="Open sidebar"
-          >
-            <Menu size={17} />
-          </button>
-
-          <div className="ml-3">
-            <p className="text-sm font-semibold text-foreground">
-              Registered Players
-            </p>
-
-            <p className="text-[11px] text-muted-foreground">Casino del Mar</p>
-          </div>
-        </header>
+        <MobilePageHeader
+          title="Registered Players"
+          sidebarOpen={sidebarOpen}
+          onOpen={() => setSidebarOpen(true)}
+        />
 
         {/* Registered Players */}
 

@@ -1,7 +1,7 @@
 "use client";
 import { formatPhoneNumber } from "../lib/formatPhone";
 import EditPlayerModal, { type EditPlayerDraft } from "./modals/EditPlayerModal";
-import { updatePlayerApi } from "../lib/api";
+import { getPlayerById, updatePlayerApi } from "../lib/api";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 
+import { getPlayerIdentity, hasMissingOtherDetails } from "../lib/playerIdentity";
+
 const PLAYERS_PER_PAGE = 15;
 
 export interface RegisteredPlayerTransaction {
@@ -26,6 +28,12 @@ export interface RegisteredPlayerTransaction {
 }
 
 export interface RegisteredPlayer {
+  race?: string | null;
+  gender?: string | null;
+  age?: string | null;
+  build?: string | null;
+  description?: string | null;
+  refused?: boolean | null;
   firstName?: string;
   lastName?: string;
   totalTransactions?: number;
@@ -145,6 +153,7 @@ async function getAllRegisteredPlayers(
 }
 
 export default function RegisteredPlayersView({ updatedBy }: { updatedBy: string }) {
+  const [editDetailsLoaded, setEditDetailsLoaded] = useState(false);
   const [editDraft, setEditDraft] = useState<EditPlayerDraft | null>(null);
   const [editError, setEditError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -262,19 +271,65 @@ export default function RegisteredPlayersView({ updatedBy }: { updatedBy: string
     setCurrentPage(1);
   }
 
-  function openEditor(player: RegisteredPlayer) {
+  async function openEditor(player: RegisteredPlayer) {
+    if (saving) return;
     const [firstName = "", ...rest] = player.name.trim().split(/\s+/);
     setEditError("");
-    setEditDraft({ id: player.id, firstName, lastName: rest.join(" "), gamerNumber: player.gamerNumber, phone: player.phone, active: player.active });
+    setEditDetailsLoaded(false);
+    setEditDraft({
+      id: player.id,
+      firstName: player.firstName || firstName,
+      lastName: player.lastName || rest.join(" "),
+      gamerNumber: player.gamerNumber,
+      phone: player.phone,
+      active: player.active,
+    });
+    setSaving(true);
+    try {
+      const details = await getPlayerById(player.id);
+      setEditDetailsLoaded(true);
+      setEditDraft({
+        id: details.id,
+        firstName: details.firstName || firstName,
+        lastName: details.lastName || rest.join(" "),
+        gamerNumber: details.gamerNumber,
+        phone: details.phone || "",
+        race: details.race || "",
+        gender: details.gender || "",
+        age: details.age || "",
+        build: details.build || "",
+        description: details.description || "",
+        refused: details.refused ?? false,
+        active: details.active,
+      });
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : "Failed to load player details. Reopen the editor to retry.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function savePlayer() {
     if (!editDraft || saving) return;
-    if (!editDraft.firstName.trim() || !editDraft.lastName.trim() || !editDraft.gamerNumber.trim()) { setEditError("First name, last name and player number are required."); return; }
+    if (!editDetailsLoaded) {
+      setEditError("Reopen the editor to load the player details before saving.");
+      return;
+    }
+    if (hasMissingOtherDetails(editDraft)) {
+      setEditError("Please specify the details for each field set to Other.");
+      return;
+    }
+    const identity = getPlayerIdentity(editDraft);
+    if (!identity.firstName || !editDraft.gamerNumber.trim()) {
+      setEditError(editDraft.refused
+        ? "Enter at least one descriptive detail and a player number."
+        : "First name and player number are required.");
+      return;
+    }
     setSaving(true); setEditError("");
     try {
-      await updatePlayerApi({ ...editDraft, firstName: editDraft.firstName.trim(), lastName: editDraft.lastName.trim(), gamerNumber: editDraft.gamerNumber.trim(), phone: editDraft.phone.trim(), updatedBy });
-      setPlayers(previous => previous.map(player => player.id === editDraft.id ? { ...player, name: `${editDraft.firstName.trim()} ${editDraft.lastName.trim()}`, gamerNumber: editDraft.gamerNumber.trim(), phone: editDraft.phone.trim(), active: editDraft.active } : player));
+      await updatePlayerApi({ ...editDraft, ...identity, gamerNumber: editDraft.gamerNumber.trim(), updatedBy });
+      setPlayers(previous => previous.map(player => player.id === editDraft.id ? { ...player, ...identity, name: `${identity.firstName} ${identity.lastName}`, gamerNumber: editDraft.gamerNumber.trim(), phone: identity.phone, active: editDraft.active } : player));
       setEditDraft(null);
       await loadPlayers(true);
     } catch (err) {
@@ -299,7 +354,7 @@ export default function RegisteredPlayersView({ updatedBy }: { updatedBy: string
       <div className="mx-auto w-full space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-2 lg:flex">
               <UserRound size={17} className="text-accent" />
               <h1 className="text-lg font-semibold text-foreground">
                 Registered Players
@@ -394,6 +449,7 @@ export default function RegisteredPlayersView({ updatedBy }: { updatedBy: string
               max-lg:[&>thead]:overflow-hidden max-lg:[&>thead]:[clip-path:inset(50%)] max-lg:[&>thead]:whitespace-nowrap
               max-lg:[&>tbody]:block max-lg:[&>tbody]:w-full max-lg:[&>tfoot]:block max-lg:[&>tfoot]:w-full
               max-lg:[&>tbody>tr]:flex max-lg:[&>tbody>tr]:flex-col max-lg:[&>tbody>tr]:w-full
+              max-lg:[&>tbody>tr[data-player-row]]:relative max-lg:[&>tbody>tr[data-player-row]]:grid max-lg:[&>tbody>tr[data-player-row]]:grid-cols-2
               max-lg:[&>tbody>tr]:p-2 max-lg:[&>tbody>tr]:border-b max-lg:[&>tbody>tr]:border-border max-lg:[&>tbody>tr]:mb-2
               max-lg:[&>tfoot>tr]:flex max-lg:[&>tfoot>tr]:flex-col max-lg:[&>tfoot>tr]:w-full
               max-lg:[&>tfoot>tr]:p-2 max-lg:[&>tfoot>tr]:border-b max-lg:[&>tfoot>tr]:border-border
@@ -407,6 +463,9 @@ export default function RegisteredPlayersView({ updatedBy }: { updatedBy: string
               max-lg:[&_td[data-label]:not([data-label=''])]:before:text-muted-foreground
               max-lg:[&_td[data-label]:not([data-label=''])]:before:text-[0.6875rem]
               max-lg:[&_td[data-label]:not([data-label=''])]:before:font-medium max-lg:[&_td[data-label]:not([data-label=''])]:before:text-left
+              max-lg:[&>tbody>tr[data-player-row]>td[data-player-name]]:col-span-2 max-lg:[&>tbody>tr[data-player-row]>td[data-player-name]]:pr-14
+              max-lg:[&>tbody>tr[data-player-row]>td[data-player-edit]]:absolute max-lg:[&>tbody>tr[data-player-row]>td[data-player-edit]]:right-2 max-lg:[&>tbody>tr[data-player-row]>td[data-player-edit]]:top-2
+              max-lg:[&>tbody>tr[data-player-row]>td[data-player-edit]]:block max-lg:[&>tbody>tr[data-player-row]>td[data-player-edit]]:w-auto
               max-lg:[&>tbody>tr>td[colspan]]:block max-lg:[&>tfoot>tr>td[colspan]]:block
               max-lg:[&>tbody>tr[data-transactions-row]]:p-0 max-lg:[&>tbody>tr[data-transactions-row]>td]:p-0">
               <thead role="rowgroup">
@@ -568,9 +627,10 @@ function PlayerRows({
     <>
       <tr
         role="row"
+        data-player-row
         className={`border-b border-border ${index % 2 === 1 ? "bg-secondary/15" : ""}`}
       >
-        <td role="cell" data-label="Edit" className="px-3 py-3 text-center">
+        <td role="cell" data-player-edit className="px-3 py-3 text-center">
           <div className="max-lg:min-w-0 max-lg:max-w-full max-lg:w-full max-lg:wrap-anywhere
            max-lg:[&>.flex]:flex-wrap max-lg:[&>.flex]:justify-start max-lg:[&>.flex]:flex-col max-lg:[&>.flex]:items-stretch
            max-lg:[&_.truncate]:whitespace-normal max-lg:[&_.truncate]:overflow-visible
@@ -588,7 +648,7 @@ function PlayerRows({
           </div>
         </td>
 
-        <td role="cell" data-label="Player" className="px-3 py-3">
+        <td role="cell" data-player-name className="px-3 py-3">
           <div className="max-lg:min-w-0 max-lg:max-w-full max-lg:w-full max-lg:wrap-anywhere
            max-lg:[&>.flex]:flex-wrap max-lg:[&>.flex]:justify-start max-lg:[&>.flex]:flex-col max-lg:[&>.flex]:items-stretch
            max-lg:[&_.truncate]:whitespace-normal max-lg:[&_.truncate]:overflow-visible

@@ -104,13 +104,13 @@ export function AppSessionManager() {
 
   return (
     <div className="fixed inset-x-0 bottom-5 z-100 flex justify-center px-4 pointer-events-none">
-      <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-amber-400/25 bg-[#0a0e18]/95 p-4 shadow-2xl backdrop-blur-xl">
+      <div className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-amber-400/25 bg-sidebar/95 p-4 shadow-2xl backdrop-blur-xl">
         <Clock3 className="shrink-0 text-amber-400" size={22} />
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <AlertTriangle size={13} className="text-amber-400" /> Session ending soon
           </p>
-          <p className="mt-1 text-xs text-white/55">
+          <p className="mt-1 text-xs text-muted-foreground">
             You’ll be signed out in {secondsRemaining} seconds. Interact with the app to stay signed in.
           </p>
         </div>

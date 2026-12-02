@@ -1,10 +1,12 @@
 "use client";
+import { SidebarBrand } from "./SidebarBrand";
+import { ThemeToggle } from "./ThemeToggle";
 import { ConfirmLogout } from "./ConfirmLogout";
 import { SwitchProperty } from "./SwitchProperty";
 import { canAccessView } from "../lib/permissions";
 import { getSelectedProperty } from "../lib/propertyTheme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Clock3, Shield } from "lucide-react";
+import { AlertTriangle, Clock3 } from "lucide-react";
 import { View } from "./MainApp";
 
 const INACTIVITY_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
@@ -270,23 +272,13 @@ const Sidebar = ({
   return (
     <>
       <aside
-        className={`fixed lg:sticky lg:top-0 z-50 top-0 left-0 h-screen lg:h-screen w-52 bg-[#0a0e18] border-r border-border flex flex-col shrink-0 transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        className={`fixed lg:sticky lg:top-0 z-50 top-0 left-0 h-screen lg:h-screen w-52 bg-sidebar border-r border-border flex flex-col shrink-0 transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
       >
         {/* HEADER */}
 
         <div className="px-4 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <Shield size={14} className="text-accent shrink-0" />
-
-            <span className="text-sm font-semibold tracking-tight text-foreground wrap-break-word">
-              Casino del Mar
-            </span>
-          </div>
-
-          <p className="text-xs text-muted-foreground mt-0.5 font-mono">
-            Satellite: {getSelectedProperty()?.name || "Not selected"}
-          </p>
+          <SidebarBrand propertyName={getSelectedProperty()?.name || "Not selected"} />
         </div>
 
         {/* NAVIGATION */}
@@ -314,6 +306,7 @@ const Sidebar = ({
           ))}
         </nav>
 
+        <div className="px-2.5 pb-2"><ThemeToggle /></div>
         <div className="px-2.5 pb-2"><SwitchProperty user={user} /></div>
         {/* USER */}
 
@@ -342,14 +335,14 @@ const Sidebar = ({
 
       {isShowingWarning && (
         <div className="fixed inset-x-0 bottom-5 z-100 flex justify-center px-4 pointer-events-none">
-          <div className="pointer-events-auto w-full max-w-sm overflow-hidden rounded-2xl border border-amber-400/20 bg-[#0a0e18]/95 shadow-2xl shadow-black/30 backdrop-blur-xl">
+          <div className="pointer-events-auto w-full max-w-sm overflow-hidden rounded-2xl border border-amber-400/20 bg-sidebar/95 shadow-2xl shadow-black/30 backdrop-blur-xl">
             <div className="flex items-center gap-4 px-4 py-4">
               {/* TIMER ICON */}
 
               <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10">
                 <Clock3 size={20} className="text-amber-400" />
 
-                <span className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full border border-[#0a0e18] bg-amber-400 px-1 text-[10px] font-bold text-black">
+                <span className="absolute -right-1.5 -top-1.5 flex h-6 min-w-6 items-center justify-center rounded-full border border-sidebar bg-amber-400 px-1 text-[10px] font-bold text-black">
                   {secondsRemaining}
                 </span>
               </div>
@@ -363,12 +356,12 @@ const Sidebar = ({
                     className="shrink-0 text-amber-400"
                   />
 
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-foreground">
                     Session ending soon
                   </p>
                 </div>
 
-                <p className="mt-1 text-xs leading-relaxed text-white/55">
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   You&apos;ll be signed out after{" "}
                   <span className="font-semibold text-amber-300">
                     {secondsRemaining}{" "}
@@ -377,7 +370,7 @@ const Sidebar = ({
                   of inactivity.
                 </p>
 
-                <p className="mt-1 text-[10px] text-white/35">
+                <p className="mt-1 text-[10px] text-muted-foreground">
                   Move your mouse or press any key to stay signed in.
                 </p>
               </div>

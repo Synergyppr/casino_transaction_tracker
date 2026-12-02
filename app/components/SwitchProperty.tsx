@@ -59,8 +59,8 @@ export function SwitchProperty({ user }: { user: { id: string; role: string } })
     <button
       type="button"
       onClick={openModal}
-      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-sm text-sm text-muted-foreground hover:text-foreground hover:bg-secondary">
-      <Building2 size={14} />Switch Satellite
+      className="flex w-full items-center justify-center gap-2 rounded-sm border border-border bg-secondary/60 px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+      <Building2 size={15} aria-hidden="true" />Switch Satellite
     </button>
     {open && createPortal(
       <Modal onClose={close}>

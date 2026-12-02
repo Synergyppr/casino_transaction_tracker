@@ -1,4 +1,5 @@
 "use client";
+import { MobilePageHeader } from "../components/MobilePageHeader";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getAllCashiers, getAllPlayersApi, mapApiTransaction } from "../lib/api";
@@ -422,10 +423,11 @@ export default function Home() {
       />
 
       <main className="flex-1 h-screen flex flex-col min-w-0 overflow-hidden">
-        <header className="lg:hidden flex items-center gap-3 border-b border-border px-4 py-3 shrink-0">
-          <button aria-label="Open navigation" onClick={() => setSidebarOpen(true)} className="rounded border border-border px-3 py-2">☰</button>
-          <span className="text-sm font-semibold">Daily Entry</span>
-        </header>
+        <MobilePageHeader
+          title="Daily Entry"
+          sidebarOpen={sidebarOpen}
+          onOpen={() => setSidebarOpen(true)}
+        />
         <DailyEntryView
           players={players}
           setPlayers={setPlayers}

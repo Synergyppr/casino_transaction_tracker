@@ -1,4 +1,5 @@
 "use client";
+import { MobilePageHeader } from "./MobilePageHeader";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -204,7 +205,9 @@ export function MainApp({
     <div className="min-h-screen h-screen bg-background flex overflow-hidden">
       {/* Mobile overlay */}
       {sidebarOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Close navigation"
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
@@ -225,6 +228,11 @@ export function MainApp({
 
       {/* Main */}
       <main className="flex-1 h-screen flex flex-col min-w-0 overflow-hidden">
+        <MobilePageHeader
+          title="Dashboard"
+          sidebarOpen={sidebarOpen}
+          onOpen={() => setSidebarOpen(true)}
+        />
         {/* Error banner */}
         {error && (
           <div className="mx-5 mt-3 p-3 bg-destructive/10 border border-destructive/25 rounded text-xs text-destructive">

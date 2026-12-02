@@ -2,8 +2,15 @@
 import type { Dispatch, SetStateAction } from "react";
 import { AlertTriangle, FileEditIcon, Loader2, X } from "lucide-react";
 import { Modal } from "../Modal";
+import { PlayerDescriptionFields } from "../PlayerDescriptionFields";
 
 export interface EditPlayerDraft {
+  race?: string;
+  gender?: string;
+  age?: string;
+  build?: string;
+  description?: string;
+  refused?: boolean;
   id: string;
   gamerNumber: string;
   firstName: string;
@@ -38,9 +45,9 @@ export default function EditPlayerModal({
     setPlayerDraft((currentDraft) =>
       currentDraft
         ? {
-            ...currentDraft,
-            [field]: value,
-          }
+          ...currentDraft,
+          [field]: value,
+        }
         : currentDraft
     );
 
@@ -86,33 +93,70 @@ export default function EditPlayerModal({
         </div>
 
         <div className="grid gap-4 p-5 sm:grid-cols-2">
-          <label className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground">
-              First name
-            </span>
+          <label className="flex items-center gap-3 rounded-sm border border-border bg-secondary/25 p-3 sm:col-span-2">
             <input
-              autoFocus
-              value={playerDraft.firstName}
-              onChange={(event) => updateField("firstName", event.target.value)}
+              type="checkbox"
+              checked={playerDraft.refused ?? false}
               disabled={saving}
-              placeholder="First name"
-              className="h-10 w-full rounded-sm border border-border bg-secondary/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
+              onChange={(event) => {
+                const refused = event.target.checked;
+                setPlayerDraft((draft) => draft ? {
+                  ...draft,
+                  refused,
+                  firstName: "",
+                  lastName: "",
+                  phone: "",
+                  race: "",
+                  gender: "",
+                  age: "",
+                  build: "",
+                  description: "",
+                } : draft);
+                setError("");
+              }}
+              className="size-4 accent-accent"
             />
+            <span className="text-sm font-medium">Refuse</span>
           </label>
+          {playerDraft.refused ? (
+            <div className="sm:col-span-2">
+              <PlayerDescriptionFields
+                player={playerDraft}
+                disabled={saving}
+                onChange={updateField}
+              />
+            </div>
+          ) : (
+            <>
+              <label className="space-y-1.5">
+                <span className="text-xs font-medium text-muted-foreground">
+                  First name
+                </span>
+                <input
+                  autoFocus
+                  value={playerDraft.firstName}
+                  onChange={(event) => updateField("firstName", event.target.value)}
+                  disabled={saving}
+                  placeholder="First name"
+                  className="h-10 w-full rounded-sm border border-border bg-secondary/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
+                />
+              </label>
 
-          <label className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground">
-              Last name
-            </span>
-            <input
-              value={playerDraft.lastName}
-              onChange={(event) => updateField("lastName", event.target.value)}
-              disabled={saving}
-              placeholder="Last name"
-              className="h-10 w-full rounded-sm border border-border bg-secondary/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
-            />
-          </label>
+              <label className="space-y-1.5">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Last name
+                </span>
+                <input
+                  value={playerDraft.lastName}
+                  onChange={(event) => updateField("lastName", event.target.value)}
+                  disabled={saving}
+                  placeholder="Last name"
+                  className="h-10 w-full rounded-sm border border-border bg-secondary/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
+                />
+              </label>
 
+            </>
+          )}
           <label className="space-y-1.5">
             <span className="text-xs font-medium text-muted-foreground">
               Player number
@@ -128,19 +172,21 @@ export default function EditPlayerModal({
             />
           </label>
 
-          <label className="space-y-1.5">
-            <span className="text-xs font-medium text-muted-foreground">
-              Phone
-            </span>
-            <input
-              type="tel"
-              value={playerDraft.phone}
-              onChange={(event) => updateField("phone", event.target.value)}
-              disabled={saving}
-              placeholder="Phone number"
-              className="h-10 w-full rounded-sm border border-border bg-secondary/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
-            />
-          </label>
+          {!playerDraft.refused && (
+            <label className="space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">
+                Phone
+              </span>
+              <input
+                type="tel"
+                value={playerDraft.phone}
+                onChange={(event) => updateField("phone", event.target.value)}
+                disabled={saving}
+                placeholder="Phone number"
+                className="h-10 w-full rounded-sm border border-border bg-secondary/40 px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </label>
+          )}
 
           <div className="sm:col-span-2">
             <button
@@ -163,14 +209,12 @@ export default function EditPlayerModal({
               </span>
 
               <span
-                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                  playerDraft.active ? "bg-accent" : "bg-muted"
-                }`}
+                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${playerDraft.active ? "bg-accent" : "bg-muted"
+                  }`}
               >
                 <span
-                  className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
-                    playerDraft.active ? "translate-x-6" : "translate-x-1"
-                  }`}
+                  className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${playerDraft.active ? "translate-x-6" : "translate-x-1"
+                    }`}
                 />
               </span>
             </button>

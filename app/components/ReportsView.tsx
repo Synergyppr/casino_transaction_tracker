@@ -293,6 +293,7 @@ export function ReportsView({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
+  const [propertyFilter, setPropertyFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [directionFilter, setDirectionFilter] =
     useState<DirectionFilter>("all");
@@ -575,6 +576,18 @@ export function ReportsView({
     amountBounds.min
   );
 
+  const propertyOptions = useMemo(() => {
+    const properties = new Map<string, string>();
+    propertyBreakdown.forEach((property) => properties.set(property.propertyId, property.propertyName));
+    transactionRows.forEach((transaction) => {
+      if (transaction.propertyId) {
+        properties.set(transaction.propertyId, transaction.propertyName || properties.get(transaction.propertyId) || "Unknown Property");
+      }
+    });
+    return Array.from(properties, ([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [propertyBreakdown, transactionRows]);
+
   const filteredTransactionRows = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
@@ -625,6 +638,7 @@ export function ReportsView({
         transactionAmount <= effectiveAmountMax;
 
       return (
+        (!showAllProperties || propertyFilter === "all" || transaction.propertyId === propertyFilter) &&
         matchesSearch &&
         matchesCategory &&
         matchesDirection &&
@@ -634,6 +648,8 @@ export function ReportsView({
     });
   }, [
     transactionRows,
+    showAllProperties,
+    propertyFilter,
     searchQuery,
     categoryFilter,
     directionFilter,
@@ -643,6 +659,7 @@ export function ReportsView({
   ]);
 
   const hasActiveFilters =
+    (showAllProperties && propertyFilter !== "all") ||
     Boolean(searchQuery.trim()) ||
     categoryFilter !== "all" ||
     directionFilter !== "all" ||
@@ -651,6 +668,7 @@ export function ReportsView({
     amountMaxFilter !== null;
 
   function clearAdvancedFilters() {
+    setPropertyFilter("all");
     setSearchQuery("");
     setCategoryFilter("all");
     setDirectionFilter("all");
@@ -839,7 +857,11 @@ export function ReportsView({
         {canViewAllProperties && (
           <button
             type="button"
-            onClick={() => setAllProperties((current) => !current)}
+            onClick={() => {
+              setAllProperties((current) => !current);
+              setPropertyFilter("all");
+              setCurrentPage(1);
+            }}
             aria-pressed={allProperties}
             disabled={loadingReport}
             className={`flex items-center gap-2 px-4 h-9 border rounded-sm text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${allProperties
@@ -949,6 +971,12 @@ export function ReportsView({
 
       {/* Detail table */}
       <ReportsViewTable
+        propertyOptions={propertyOptions}
+        propertyFilter={propertyFilter}
+        setPropertyFilter={(value) => {
+          setPropertyFilter(value);
+          setCurrentPage(1);
+        }}
         transactionRows={transactionRows}
         filteredTransactionRows={filteredTransactionRows}
         paginatedTransactionRows={paginatedTransactionRows}

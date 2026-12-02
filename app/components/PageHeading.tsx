@@ -11,7 +11,7 @@ export function PageHeading({
 }) {
   return (
     <div className="mb-5">
-      <div className="flex items-center gap-2">
+      <div className="hidden items-center gap-2 lg:flex">
         {Icon &&
           <Icon size={17} className="shrink-0 text-accent" />
         }

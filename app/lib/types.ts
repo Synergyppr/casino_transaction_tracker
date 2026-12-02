@@ -19,7 +19,7 @@ export interface Cashier {
   propertyIds?: string[];
   id: string;
   firstName: string;
-  lastName: string; 
+  lastName: string;
   pin: string;
   role: Role;
   active: boolean;
@@ -252,7 +252,8 @@ export interface UpdateCashierRequest extends Partial<CreateCashier> {
   updatedBy?: string;
 }
 
-export interface UpdatePlayerRequest extends Partial<CreatePlayer> {
+export interface UpdatePlayerRequest
+  extends Partial<Omit<CreatePlayer, "createdBy">> {
   id: string;
   active?: boolean;
   updatedBy?: string;
@@ -274,7 +275,13 @@ export interface CreateTransactionRequest {
   notes?: string;
 }
 
-export interface UpdateTransactionRequest extends Partial<Pick<CreateTransactionRequest, "direction" | "category" | "amount" | "notes">> {
+export interface UpdateTransactionRequest
+  extends Partial<
+    Pick<
+      CreateTransactionRequest,
+      "direction" | "category" | "amount" | "notes"
+    >
+  > {
   id: string;
   updatedByCashierId: string;
   /** Session property, so the backend can verify ownership. */

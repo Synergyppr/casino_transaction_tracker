@@ -109,10 +109,6 @@ export function MonitoringView({
       return;
     }
 
-    if (!draft.lastName.trim()) {
-      setFormError("Last name is required.");
-      return;
-    }
 
     setSaving(true);
 

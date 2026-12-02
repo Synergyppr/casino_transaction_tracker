@@ -10,6 +10,9 @@ import type {
 import { formatDateOnly } from "./ReportsView";
 
 const ReportsViewTable = ({
+  propertyOptions,
+  propertyFilter,
+  setPropertyFilter,
   transactionRows,
   filteredTransactionRows,
   paginatedTransactionRows,
@@ -41,6 +44,9 @@ const ReportsViewTable = ({
   openTransactionDetails,
   showProperty = false,
 }: {
+  propertyOptions: { id: string; name: string }[];
+  propertyFilter: string;
+  setPropertyFilter: (propertyId: string) => void;
   transactionRows: TransactionRow[];
   filteredTransactionRows: TransactionRow[];
   paginatedTransactionRows: TransactionRow[];
@@ -109,6 +115,26 @@ const ReportsViewTable = ({
             />
           </div>
         </div>
+
+        {showProperty && (
+          <label className="mb-3 block space-y-1 sm:max-w-sm">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+              Property
+            </span>
+            <select
+              value={propertyFilter}
+              onChange={(event) => setPropertyFilter(event.target.value)}
+              aria-label="Filter transactions by property"
+              disabled={loadingReport}
+              className="h-9 w-full rounded-sm border border-border bg-secondary px-3 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-accent/60 disabled:opacity-50"
+            >
+              <option value="all">All Properties</option>
+              {propertyOptions.map((property) => (
+                <option key={property.id} value={property.id}>{property.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)_auto]">
           <label className="space-y-1">

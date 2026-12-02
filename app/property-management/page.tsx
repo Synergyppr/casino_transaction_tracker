@@ -1,4 +1,5 @@
 "use client";
+import { MobilePageHeader } from "../components/MobilePageHeader";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -198,7 +199,12 @@ export default function PropertyManagementPage() {
       />
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card/50 px-4 sm:px-6">
+        <MobilePageHeader
+          title="Property Management"
+          sidebarOpen={sidebarOpen}
+          onOpen={() => setSidebarOpen(true)}
+        />
+        <header className="hidden lg:flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card/50 px-4 sm:px-6">
           <button
             className="text-muted-foreground hover:text-foreground lg:hidden"
             onClick={() => setSidebarOpen(true)}
@@ -219,7 +225,7 @@ export default function PropertyManagementPage() {
                 <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-2.5 py-1 text-[11px] font-medium text-accent">
                   <Palette size={12} /> Appearance settings
                 </div>
-                <h1 className="text-lg font-semibold">Property Management</h1>
+                <h1 className="hidden text-lg font-semibold lg:block">Property Management</h1>
                 <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
                   Assign a primary accent and secondary surface color to make each property immediately recognizable.
                 </p>

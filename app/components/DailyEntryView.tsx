@@ -1,4 +1,5 @@
 "use client";
+import { getPlayerIdentity, hasMissingOtherDetails } from "../lib/playerIdentity";
 import { PageHeading } from "./PageHeading";
 import { Fragment, useState, useMemo, useRef } from "react";
 import {
@@ -68,6 +69,12 @@ export interface TxnDraft {
 }
 
 export interface PlayerDraft {
+  race?: string;
+  gender?: string;
+  age?: string;
+  build?: string;
+  description?: string;
+  refused?: boolean;
   firstName: string;
   lastName: string;
   gamerNumber: string;
@@ -334,11 +341,35 @@ export function DailyEntryView({
     }
   }
 
+  function handleRefusedChange(refused: boolean) {
+    if (saving || playerLookupLoading || lookedUpPlayer) return;
+
+    playerLookupRequest.current += 1;
+    setNameQuery("");
+    setNameMatches([]);
+    setNameSearched(false);
+    setPlayerLookupMessage("");
+    setPlayerError("");
+    setPlayerDraft({
+      refused,
+      firstName: "",
+      lastName: "",
+      gamerNumber: "",
+      phone: "",
+    });
+  }
+
   function selectLookupPlayer(apiPlayer: ApiPlayer) {
     const nameParts = splitPlayerName(apiPlayer.name);
     const loaded = normalizeApiPlayerToPlayer(apiPlayer);
     setLookedUpPlayer(loaded);
     setPlayerDraft({
+      race: apiPlayer.race || "",
+      gender: apiPlayer.gender || "",
+      age: apiPlayer.age || "",
+      build: apiPlayer.build || "",
+      description: apiPlayer.description || "",
+      refused: apiPlayer.refused ?? false,
       firstName: apiPlayer.firstName || nameParts.firstName,
       lastName: apiPlayer.lastName || nameParts.lastName,
       gamerNumber: apiPlayer.gamerNumber || "",
@@ -400,12 +431,24 @@ export function DailyEntryView({
     const nameParts = splitPlayerName(player.name);
     setLookedUpPlayer(player);
     setPlayerDraft({
+      race: player.race || "",
+      gender: player.gender || "",
+      age: player.age || "",
+      build: player.build || "",
+      description: player.description || "",
+      refused: player.refused ?? false,
       firstName: player.firstName || nameParts.firstName,
       lastName: player.lastName || nameParts.lastName,
       gamerNumber: player.gamerNumber || "",
       phone: player.phone || "",
     });
     await createPlayer({
+      race: player.race || "",
+      gender: player.gender || "",
+      age: player.age || "",
+      build: player.build || "",
+      description: player.description || "",
+      refused: player.refused ?? false,
       firstName: player.firstName || nameParts.firstName,
       lastName: player.lastName || nameParts.lastName,
       gamerNumber: player.gamerNumber || "",
@@ -426,14 +469,19 @@ export function DailyEntryView({
       return;
     }
 
+    if (playerDraft.refused) {
+      void createPlayer();
+      return;
+    }
+
     const firstName = playerDraft.firstName.trim();
     const lastName = playerDraft.lastName.trim();
     const gamerNumber = playerDraft.gamerNumber.trim();
 
     const fullName = `${firstName} ${lastName}`.trim();
 
-    if (!firstName || !lastName) {
-      setPlayerError("First and last name are required.");
+    if (!firstName) {
+      setPlayerError("First name is required.");
       return;
     }
 
@@ -475,33 +523,33 @@ export function DailyEntryView({
 
   async function createPlayer(draft: PlayerDraft = playerDraft, existing?: Player) {
     if (mutationPending.current) return;
-    if (!draft.firstName.trim() || !draft.lastName.trim()) {
-      setPlayerError("First and last name are required.");
+    if (hasMissingOtherDetails(draft)) {
+      setPlayerError("Please specify the details for each field set to Other.");
+      return;
+    }
+    const identity = getPlayerIdentity({
+      ...draft,
+      refused: draft.refused ?? existing?.refused ?? false,
+    });
+    if (!identity.firstName) {
+      setPlayerError(draft.refused
+        ? "Enter at least one descriptive detail for a player who refuses identification."
+        : "First name is required.");
       return;
     }
     mutationPending.current = true;
     setSaving(true);
 
     try {
-      const firstName = draft.firstName.trim();
-      const lastName = draft.lastName.trim();
+      const { firstName, lastName } = identity;
       const gamerNumber =
         draft.gamerNumber.trim() ||
         `GMR-${Date.now().toString(36).toUpperCase()}`;
-      const phone = draft.phone.trim() || undefined;
 
       const payload = {
-        firstName,
-        lastName,
         gamerNumber,
-        phone,
         createdBy: user.name || `${user.firstName} ${user.lastName}`.trim(),
-        race: existing?.race || "",
-        gender: existing?.gender || "",
-        age: existing?.age || "",
-        build: existing?.build || "",
-        description: existing?.description || "",
-        refused: existing?.refused ?? false,
+        ...identity,
       }
 
       const apiPlayer = await createPlayerApi(payload);
@@ -1043,6 +1091,7 @@ export function DailyEntryView({
           nameSearched={nameSearched}
           onSelectPlayer={selectLookupPlayer}
           selectedPlayer={lookedUpPlayer}
+          onRefusedChange={handleRefusedChange}
           playerDraft={playerDraft}
           setPlayerDraft={setPlayerDraft}
           resetPlayerDraft={resetPlayerDraft}
